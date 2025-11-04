@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>🛍️ MyShop | Explore & Enjoy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body class="bg-light text-dark">
+
+    <!-- header -->
+
+    <header class="bg-primary text-white py-4 shadow-sm">
+        <div class="container text-center">
+            <h1 class="fw-bold mb-2">
+                <i class="bi bi-bag-check-fill"></i> MyShop
+            </h1>
+            <p class="mb-0 fs-5">Discover, Buy & Enjoy Your Favorite Products</p>
+        </div>
+    </header>
+
+    <!-- navbar -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-house-door"></i> Home
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item me-3 text-white">
+                        Welcome, <strong>{{ user.username }}</strong>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'view_orders' %}" class="btn btn-outline-light btn-sm me-2">
+                            <i class="bi bi-cart-fill"></i> Cart
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+
+                    {% else %}
+                    <li class="nav-item me-2">
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'register' %}" class="btn btn-warning btn-sm text-dark fw-bold">
+                            <i class="bi bi-person-plus"></i> Register
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- popup message -->
+
+    {% include 'messages.html' %}
+
+    <!-- search bar -->
+
+    <div class="container mt-4">
+        <form method="get" class="d-flex justify-content-center">
+            <input type="text" name="q" value="{{ query|default:'' }}" class="form-control me-2 w-50"
+                placeholder="Search products...">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+        </form>
+    </div>
+
+    <!-- product -->
+
+    <main class="container my-5">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">🛒 Available Products</h2>
+            <p class="text-muted">Choose your favorite items and enjoy shopping!</p>
+        </div>
+
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                    {% else %}
+                    <img src="https://via.placeholder.com/250x200?text=No+Image" class="card-img-top" alt="No Image">
+                    {% endif %}
+
+                    <div class="card-body text-center">
+                        <h5 class="card-title fw-semibold">{{ product.name }}</h5>
+                        <p class="text-success fw-bold mb-2">₹{{ product.price }}</p>
+                        <a href="{% url 'product_detail' product.pk %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-eye-fill"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <h5 class="text-muted">No products available right now.</h5>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}"
+                class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-up-circle"></i> Back
+            </a>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}"
+                class="btn btn-outline-primary">
+                <i class="bi bi-arrow-down-circle"></i> Load More
+            </a>
+            {% endif %}
+        </div>
+
+
+    </main>
+
+    <!-- footer -->
+
+    {% include 'store/footer.html' %}
+
+    <!-- Bootstrap JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+</body>
+
+</html>
